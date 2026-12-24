@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "source",
+  "position": {
+    "x": 24,
+    "y": 430,
+    "z": 4,
+    "width": 1232,
+    "height": 200,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Congestion pricing started without a line in the adopted budget of this file, so all its spending appears as a gap. It is shown as No budget, not as a mistake. Four kinds of accounting entries have no manager to ask: they stay in the totals but not in the list. Source: Metropolitan Transportation Authority, Statement of Operations, data.ny.gov. The report reads it online.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

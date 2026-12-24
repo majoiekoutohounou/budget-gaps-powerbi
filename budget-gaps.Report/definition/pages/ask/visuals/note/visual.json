@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "note",
+  "position": {
+    "x": 24,
+    "y": 604,
+    "z": 6,
+    "width": 1232,
+    "height": 104,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Steady: at least 5 of the last 6 months point the same way. Tested on every 6-month period since 2023: did the next 3 months go the same way? A steady gap is a real subject. A swinging gap is often a matter of timing: ask, then wait a month before acting.",
+                    "textStyle": {
+                      "fontSize": "12pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

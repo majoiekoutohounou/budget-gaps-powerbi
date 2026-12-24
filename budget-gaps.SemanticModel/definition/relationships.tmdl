@@ -1,0 +1,7 @@
+relationship 1d7c69d9-dce7-583a-883f-d4958b3149d0
+	fromColumn: Gaps.month_start
+	toColumn: Months.month_start
+
+relationship 6733e095-938e-50db-8669-c8d650d45c98
+	fromColumn: Gaps.line
+	toColumn: Lines.line

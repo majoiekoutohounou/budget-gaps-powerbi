@@ -1,0 +1,155 @@
+table Gaps
+	lineageTag: a9405af5-ea92-5146-bc88-b7718cd92c5c
+
+	/// Adopted budget, same months as the actual figures.
+	measure 'Budget this year' = CALCULATE(SUM(Gaps[budget]), KEEPFILTERS(Months[this_year] = TRUE()))
+		formatString: \$#,0\M;-\$#,0\M;\$0
+		lineageTag: d6bd4771-1e59-5a2e-87c0-222946c55b61
+
+	measure 'Spent this year' = CALCULATE(SUM(Gaps[actual]), KEEPFILTERS(Months[this_year] = TRUE()))
+		formatString: \$#,0\M;-\$#,0\M;\$0
+		lineageTag: fb850c6b-f035-59a6-a746-dd1cb3c3ec1b
+
+	/// Budget minus actual. Plus: under budget. Minus: over budget.
+	measure 'Gap this year' = CALCULATE(SUM(Gaps[gap]), KEEPFILTERS(Months[this_year] = TRUE()))
+		formatString: +\$#,0\M;-\$#,0\M;\$0
+		lineageTag: 58b4a6e5-a3ef-591d-80ce-79ec32a1203f
+
+	measure 'Payroll gap' = CALCULATE([Gap this year], KEEPFILTERS(Lines[Item] = "Payroll"))
+		formatString: +\$#,0\M;-\$#,0\M;\$0
+		lineageTag: 8598e394-d099-5371-ac95-c02ab2731265
+
+	measure 'Overtime gap' = CALCULATE([Gap this year], KEEPFILTERS(Lines[Item] = "Overtime"))
+		formatString: +\$#,0\M;-\$#,0\M;\$0
+		lineageTag: d805e56f-e17d-5073-adf1-a8fac8432043
+
+	measure 'Payroll and overtime together' = [Payroll gap] + [Overtime gap]
+		formatString: +\$#,0\M;-\$#,0\M;\$0
+		lineageTag: c0f151d6-9766-5582-8205-df6d936cbaf6
+
+	measure 'Overtime over budget by' = -DIVIDE([Overtime gap], CALCULATE([Budget this year], KEEPFILTERS(Lines[Item] = "Overtime")))
+		formatString: 0%
+		lineageTag: 19311c07-857c-5779-9895-598a353ac88b
+
+	measure 'Key message' = "Payroll is $" & FORMAT([Payroll gap], "0", "en-US") & "M under budget, but overtime is $" & FORMAT(-[Overtime gap], "0", "en-US") & "M over. Together: $" & FORMAT(-[Payroll and overtime together], "0", "en-US") & "M too much."
+		lineageTag: e7c41929-8f20-5eed-b043-49183dead883
+
+	/// By month, last 24 months.
+	measure 'Payroll' = CALCULATE(SUM(Gaps[gap]), KEEPFILTERS(Lines[Item] = "Payroll"), KEEPFILTERS(Months[recent] = TRUE()))
+		formatString: +\$#,0\M;-\$#,0\M;\$0
+		lineageTag: aaa86016-afb1-5f6b-a513-15fd44a02835
+
+	/// By month, last 24 months.
+	measure 'Overtime' = CALCULATE(SUM(Gaps[gap]), KEEPFILTERS(Lines[Item] = "Overtime"), KEEPFILTERS(Months[recent] = TRUE()))
+		formatString: +\$#,0\M;-\$#,0\M;\$0
+		lineageTag: 2a1caa68-b041-5edb-bbb6-7fafd110e139
+
+	/// Same months of each year, to compare fairly.
+	measure 'Payroll, same months' = CALCULATE(SUM(Gaps[gap]), KEEPFILTERS(Lines[Item] = "Payroll"), KEEPFILTERS(Months[same_months] = TRUE()))
+		formatString: +\$#,0\M;-\$#,0\M;\$0
+		lineageTag: 260c8f47-36ee-52a7-8061-73f90b8ce587
+
+	/// Same months of each year, to compare fairly.
+	measure 'Overtime, same months' = CALCULATE(SUM(Gaps[gap]), KEEPFILTERS(Lines[Item] = "Overtime"), KEEPFILTERS(Months[same_months] = TRUE()))
+		formatString: +\$#,0\M;-\$#,0\M;\$0
+		lineageTag: b6513254-86e1-5db2-923c-c7096a4e9ff5
+
+	/// Lines with a question only.
+	measure 'Gap to explain' = IF(NOT ISBLANK(SELECTEDVALUE(Lines[Question to ask])), [Gap this year])
+		formatString: +\$#,0\M;-\$#,0\M;\$0
+		lineageTag: b40f87c8-528e-5612-960b-03b1b4c56432
+
+	/// To rank the lines.
+	measure 'Size of the gap' = ABS([Gap to explain])
+		formatString: \$#,0\M;-\$#,0\M;\$0
+		lineageTag: 28e504d7-ee3a-5990-bc47-b5bae8be1c08
+
+	/// The last 6 months point the same way at least 5 times.
+	measure 'Steady lines' = CALCULATE(COUNTROWS(Lines), Lines[Kind] = "Steady")
+		formatString: #,0
+		lineageTag: 5ccf3a39-8e76-59ee-a3cb-5e0571f576f6
+
+	measure 'Swinging lines' = CALCULATE(COUNTROWS(Lines), Lines[Kind] = "Swings")
+		formatString: #,0
+		lineageTag: 1e8407cd-3823-584f-8407-bc239cf1f4bb
+
+	/// Share of cases when the next 3 months went the same way.
+	measure 'Steady gaps that went on' = CALCULATE(AVERAGE(Tests[held]), Tests[kind] = "Steady")
+		formatString: 0%
+		lineageTag: aa2c008e-48a8-5c71-b17d-d4ee4cc57694
+
+	/// Close to a coin toss, 50%.
+	measure 'Swinging gaps that went on' = CALCULATE(AVERAGE(Tests[held]), Tests[kind] = "Swings")
+		formatString: 0%
+		lineageTag: 1cd08540-b6df-5647-b005-37d218de21d9
+
+	measure 'Budget figures' = SUM(Months[rows_budget])
+		formatString: #,0
+		lineageTag: a01dd367-e889-5039-b9b5-056e059203ed
+
+	measure 'Actual figures' = SUM(Months[rows_actual])
+		formatString: #,0
+		lineageTag: a50b14db-b92e-56e1-af6a-301e86a58571
+
+	measure 'First month' = MIN(Months[month_start])
+		formatString: mm/yyyy
+		lineageTag: 06da77ed-c351-50b9-9993-b5736a73a108
+
+	measure 'Last month' = MAX(Months[month_start])
+		formatString: mm/yyyy
+		lineageTag: c7b1ea40-302f-5daf-b461-695e68f47799
+
+	measure 'Lines in this group' = COUNTROWS(Lines)
+		formatString: #,0
+		lineageTag: 2888e29b-3045-5e93-9af0-847eaf4eadfd
+
+	measure 'Data status' = COUNTROWS(ALL(Months)) & " months read, up to " & FORMAT(CALCULATE(MAX(Months[month_start]), REMOVEFILTERS(Months)), "mmmm yyyy", "en-US") & ". Months with a missing side: " & (CALCULATE(COUNTROWS(Months), REMOVEFILTERS(Months), Months[status] <> "OK") + 0) & "."
+		lineageTag: c4000112-b0c9-5797-ae7a-a19ad496649e
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: c076e4d6-3977-5ed9-a2ed-0c7818494014
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column line
+		dataType: string
+		isHidden
+		lineageTag: 94167306-fd3f-59e3-931a-8bca44bc1b84
+		summarizeBy: none
+		sourceColumn: line
+
+	column budget
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 51f1a667-567c-5bcc-b34e-93ca2723203d
+		summarizeBy: none
+		sourceColumn: budget
+
+	column actual
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 069d513f-1aea-5d59-89a0-9583f6358bfc
+		summarizeBy: none
+		sourceColumn: actual
+
+	column gap
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 2ac0ab9d-f673-5ab4-b2dd-a63b7659d336
+		summarizeBy: none
+		sourceColumn: gap
+
+	partition Gaps = m
+		mode: import
+		source =
+				let
+				    Kept = Table.SelectColumns(Data, {"month_start", "line", "budget", "actual", "gap"}),
+				    Result = Table.TransformColumns(Kept, {{"budget", each _ / 1000000, type number}, {"actual", each _ / 1000000, type number}, {"gap", each _ / 1000000, type number}})
+				in
+				    Result

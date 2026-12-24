@@ -1,0 +1,100 @@
+table Tests
+	lineageTag: df2bd096-4d7f-505c-aae7-42fadce75afe
+
+	column line
+		dataType: string
+		isHidden
+		lineageTag: 94167306-fd3f-59e3-931a-8bca44bc1b84
+		summarizeBy: none
+		sourceColumn: line
+
+	column agency
+		dataType: string
+		isHidden
+		lineageTag: 0ff0a3ea-9ab6-5d19-a746-5e95c09986e3
+		summarizeBy: none
+		sourceColumn: agency
+
+	column item
+		dataType: string
+		isHidden
+		lineageTag: edbc1c08-de3f-5498-8394-751f5bf8231b
+		summarizeBy: none
+		sourceColumn: item
+
+	column month_end
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: b406c9f4-b7eb-5fe7-ad71-7238919b0da8
+		summarizeBy: none
+		sourceColumn: month_end
+
+	column last
+		dataType: boolean
+		isHidden
+		lineageTag: 6ca96fba-a0cf-5d74-a304-264fbed4833d
+		summarizeBy: none
+		sourceColumn: last
+
+	column kind
+		dataType: string
+		isHidden
+		lineageTag: 9d17810a-d544-56df-a03c-02e10df941cc
+		summarizeBy: none
+		sourceColumn: kind
+
+	column six_months
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 00d349f3-8f45-512a-9e2f-c3d06e404d9c
+		summarizeBy: none
+		sourceColumn: six_months
+
+	column held
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: aed529ae-88c5-5e47-99d1-bb78b3d95c12
+		summarizeBy: none
+		sourceColumn: held
+
+	partition Tests = m
+		mode: import
+		source =
+				let
+				    Accounting = {"Functional Allocations", "Other Exp Adj-Top Level", "Other Exp Adjustments", "Reimbursable Overhead"},
+				    AllMonths = List.Buffer(List.Sort(List.Distinct(Data[month_start]))),
+				    N = List.Count(AllMonths),
+				    Kind = (gaps as list, budgets as list) as text =>
+				        let
+				            Total = List.Sum(gaps),
+				            Alike = List.Count(List.Select(gaps, (v) => Number.Sign(v) = Number.Sign(Total)))
+				        in
+				            if List.MatchesAll(budgets, (b) => b = 0) then "No budget"
+				            else if Number.Abs(Total) < 1000000 then "Small"
+				            else if Alike >= 5 then "Steady" else "Swings",
+				    PerLine = Table.Group(Table.SelectRows(Data, each not List.Contains(Accounting, [item])), {"line"}, {{"w", (t) =>
+				        let
+				            Records = List.Buffer(Table.ToRecords(t)),
+				            Full = List.Buffer(List.Transform(AllMonths, (m) =>
+				                let
+				                    Hit = List.Select(Records, (r) => r[month_start] = m)
+				                in
+				                    if List.IsEmpty(Hit) then [gap = 0, budget = 0] else [gap = Hit{0}[gap], budget = Hit{0}[budget]])),
+				            Gaps = List.Buffer(List.Transform(Full, (r) => r[gap])),
+				            Budgets = List.Buffer(List.Transform(Full, (r) => r[budget]))
+				        in
+				            List.Transform({5 .. N - 1}, (i) =>
+				                let
+				                    Six = List.Range(Gaps, i - 5, 6),
+				                    Total = List.Sum(Six),
+				                    Next = if i + 3 < N then List.Sum(List.Range(Gaps, i + 1, 3)) else null
+				                in
+				                    [line = Records{0}[line], agency = Records{0}[agency], item = Records{0}[item], month_end = AllMonths{i}, last = i = N - 1,
+				                     kind = Kind(Six, List.Range(Budgets, i - 5, 6)), six_months = Total,
+				                     held = if Next = null then null else if Number.Sign(Next) = Number.Sign(Total) then 1 else 0]), type list}}),
+				    Result = Table.FromRecords(List.Combine(PerLine[w]), type table [line = text, agency = text, item = text, month_end = date, last = logical, kind = text, six_months = number, held = Int64.Type])
+				in
+				    Table.Buffer(Result)

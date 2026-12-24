@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "budget-gaps"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "430b4451-ab81-5cc3-95a3-3b797e3816e2"
+  }
+}

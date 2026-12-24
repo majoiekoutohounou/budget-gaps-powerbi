@@ -1,0 +1,166 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "agencies",
+  "position": {
+    "x": 24,
+    "y": 500,
+    "z": 8,
+    "width": 1232,
+    "height": 170,
+    "tabOrder": 8
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lines"
+                    }
+                  },
+                  "Property": "Agency"
+                }
+              },
+              "queryRef": "Lines.Agency",
+              "nativeQueryRef": "Agency"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Gaps"
+                    }
+                  },
+                  "Property": "Budget this year"
+                }
+              },
+              "queryRef": "Gaps.Budget this year",
+              "nativeQueryRef": "Budget this year"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Gaps"
+                    }
+                  },
+                  "Property": "Spent this year"
+                }
+              },
+              "queryRef": "Gaps.Spent this year",
+              "nativeQueryRef": "Spent this year"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Gaps"
+                    }
+                  },
+                  "Property": "Gap this year"
+                }
+              },
+              "queryRef": "Gaps.Gap this year",
+              "nativeQueryRef": "Gap this year"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Gaps"
+                    }
+                  },
+                  "Property": "Payroll gap"
+                }
+              },
+              "queryRef": "Gaps.Payroll gap",
+              "nativeQueryRef": "Payroll gap"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Gaps"
+                    }
+                  },
+                  "Property": "Overtime gap"
+                }
+              },
+              "queryRef": "Gaps.Overtime gap",
+              "nativeQueryRef": "Overtime gap"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Gaps"
+                  }
+                },
+                "Property": "Budget this year"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'By agency, this year, operating expenses'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#333333'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

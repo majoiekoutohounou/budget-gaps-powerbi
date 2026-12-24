@@ -1,0 +1,90 @@
+table Months
+	lineageTag: 7a685729-7b48-5322-b2f8-668b7386bec9
+
+	column month_start
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: c076e4d6-3977-5ed9-a2ed-0c7818494014
+		summarizeBy: none
+		sourceColumn: month_start
+		isKey
+
+	column rows_budget
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 65a2ff11-3433-594d-9e17-fdd5ea8a6d14
+		summarizeBy: none
+		sourceColumn: rows_budget
+
+	column rows_actual
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 50691748-c30f-58cc-9a23-051bcd66d033
+		summarizeBy: none
+		sourceColumn: rows_actual
+
+	column Year
+		dataType: string
+		lineageTag: 0cf643bf-fe23-5958-8079-f991a41948d1
+		summarizeBy: none
+		sourceColumn: Year
+
+	column same_months
+		dataType: boolean
+		isHidden
+		lineageTag: 87cfc37e-8352-5448-ac8f-b012ae2f8ebb
+		summarizeBy: none
+		sourceColumn: same_months
+
+	column this_year
+		dataType: boolean
+		isHidden
+		lineageTag: cc319b4b-ba31-573d-beee-ac66dba2c938
+		summarizeBy: none
+		sourceColumn: this_year
+
+	column recent
+		dataType: boolean
+		isHidden
+		lineageTag: 956edad9-234d-5677-a1ce-ba549095a555
+		summarizeBy: none
+		sourceColumn: recent
+
+	column status
+		dataType: string
+		lineageTag: 0309054f-02e5-51f3-8b37-c786d07c3a0e
+		summarizeBy: none
+		sourceColumn: status
+
+	column month_sort
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: c641440a-b987-52f6-b331-affede3ac038
+		summarizeBy: none
+		sourceColumn: month_sort
+
+	column Month
+		dataType: string
+		lineageTag: f7e47236-71a8-55ef-ba81-e52c532e96c2
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: month_sort
+
+	partition Months = m
+		mode: import
+		source =
+				let
+				    Grouped = Table.Group(Data, {"month_start"}, {{"rows_budget", each List.Sum([n_budget]), Int64.Type}, {"rows_actual", each List.Sum([n_actual]), Int64.Type}}),
+				    Last = List.Max(Grouped[month_start]),
+				    Year = Table.AddColumn(Grouped, "Year", each Text.From(Date.Year([month_start])), type text),
+				    Same = Table.AddColumn(Year, "same_months", each Date.Month([month_start]) <= Date.Month(Last), type logical),
+				    Now = Table.AddColumn(Same, "this_year", each Date.Year([month_start]) = Date.Year(Last), type logical),
+				    Recent = Table.AddColumn(Now, "recent", each [month_start] > Date.AddMonths(Last, -24), type logical),
+				    Status = Table.AddColumn(Recent, "status", each if [rows_budget] = 0 or [rows_actual] = 0 then "Budget or actual missing" else "OK", type text),
+				    Sort = Table.AddColumn(Status, "month_sort", each Date.Year([month_start]) * 100 + Date.Month([month_start]), Int64.Type),
+				    Name = Table.AddColumn(Sort, "Month", each Date.ToText([month_start], [Format = "MMM yyyy", Culture = "en-US"]), type text)
+				in
+				    Name

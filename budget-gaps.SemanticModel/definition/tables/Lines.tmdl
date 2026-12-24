@@ -1,0 +1,55 @@
+table Lines
+	lineageTag: ca653b94-6790-5ac0-82b0-93dd9434ee0c
+
+	column line
+		dataType: string
+		isHidden
+		lineageTag: 94167306-fd3f-59e3-931a-8bca44bc1b84
+		summarizeBy: none
+		sourceColumn: line
+		isKey
+
+	column Agency
+		dataType: string
+		lineageTag: 2aabc567-c979-592b-b525-c83fa0adbdcc
+		summarizeBy: none
+		sourceColumn: Agency
+
+	column Item
+		dataType: string
+		lineageTag: 141b3042-05ba-556b-8dce-76e45634a28e
+		summarizeBy: none
+		sourceColumn: Item
+
+	column Kind
+		dataType: string
+		lineageTag: 9a557988-6959-59c2-8ff0-902bd500cde7
+		summarizeBy: none
+		sourceColumn: Kind
+
+	column 'Question to ask'
+		dataType: string
+		lineageTag: 2caa7473-e961-5d30-b4ab-cfb9961b37c4
+		summarizeBy: none
+		sourceColumn: Question to ask
+
+	partition Lines = m
+		mode: import
+		source =
+				let
+				    Names = [NYCT = "New York City Transit", LIRR = "Long Island Rail Road", MNR = "Metro-North Railroad", MTABC = "MTA Bus", MTAHQ = "MTA Headquarters", BT = "Bridges and Tunnels",
+				             SIR = "Staten Island Railway", CBDTP = "Congestion pricing", CD = "Construction", GCMCOC = "Grand Central Madison", FMTAC = "MTA insurance company"],
+				    All = Table.Distinct(Table.SelectColumns(Data, {"line", "agency", "item"}), {"line"}),
+				    Live = Table.SelectColumns(Table.SelectRows(Tests, each [last]), {"line", "kind", "six_months"}),
+				    Joined = Table.ExpandTableColumn(Table.NestedJoin(All, {"line"}, Live, {"line"}, "k", JoinKind.LeftOuter), "k", {"kind", "six_months"}),
+				    Kind = Table.TransformColumns(Joined, {{"kind", each if _ = null then "Accounting entry" else _, type text}}),
+				    Ask = Table.AddColumn(Kind, "question", each
+				        if [kind] = "Steady" and [six_months] < 0 then "Over budget month after month. Is the budget realistic, and what changes now?"
+				        else if [kind] = "Steady" then "Under budget month after month. Real saving, or work not done and posts left empty?"
+				        else if [kind] = "Swings" then "Goes up and down. Which invoice is early or late, and when does it come back?"
+				        else if [kind] = "No budget" then "Money spent with no budget in the file. Who approved it, and where is the plan?"
+				        else null, type text),
+				    Named = Table.AddColumn(Ask, "Agency", each Record.FieldOrDefault(Names, [agency], [agency]), type text),
+				    Result = Table.RenameColumns(Table.SelectColumns(Named, {"line", "Agency", "item", "kind", "question"}), {{"item", "Item"}, {"kind", "Kind"}, {"question", "Question to ask"}})
+				in
+				    Result

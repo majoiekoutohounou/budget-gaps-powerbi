@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "rule",
+  "position": {
+    "x": 24,
+    "y": 78,
+    "z": 1,
+    "width": 1232,
+    "height": 96,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Each month needs both a budget and an actual figure. Operating expenses only: revenue, debt, depreciation and work paid back by others are left out. The budget is the one adopted at the start of the year, never the version corrected later.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

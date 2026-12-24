@@ -1,0 +1,120 @@
+{
+ "months": 47,
+ "last": "2026-11",
+ "payroll_gap": 180.1,
+ "overtime_gap": -297.0,
+ "net": -117.0,
+ "overtime_pct": -35.5,
+ "all_expenses_gap": -120.0,
+ "all_expenses_budget": 16418.3,
+ "by_year": {
+  "2023": [
+   80.5,
+   -250.4
+  ],
+  "2024": [
+   177.4,
+   -271.5
+  ],
+  "2025": [
+   154.4,
+   -271.8
+  ],
+  "2026": [
+   180.1,
+   -297.0
+  ]
+ },
+ "nyct": [
+  230.0,
+  -269.2
+ ],
+ "steady_held": [
+  77.8,
+  1566
+ ],
+ "swings_held": [
+  58.6,
+  1283
+ ],
+ "live": {
+  "Steady": 51,
+  "Small": 37,
+  "Swings": 26,
+  "No budget": 25
+ },
+ "top": [
+  [
+   "NYCT",
+   "Overtime",
+   "Steady",
+   -269.2
+  ],
+  [
+   "NYCT",
+   "Payroll",
+   "Steady",
+   230.0
+  ],
+  [
+   "MTAHQ",
+   "Payroll",
+   "Steady",
+   -132.2
+  ],
+  [
+   "NYCT",
+   "Claims",
+   "Swings",
+   -102.2
+  ],
+  [
+   "NYCT",
+   "Paratransit Service Contracts",
+   "Steady",
+   80.1
+  ],
+  [
+   "NYCT",
+   "OPEB Current Payments",
+   "Swings",
+   74.1
+  ],
+  [
+   "NYCT",
+   "Other Fringe Benefits",
+   "Steady",
+   -70.5
+  ],
+  [
+   "MTAHQ",
+   "Professional Services Contracts",
+   "Steady",
+   68.0
+  ],
+  [
+   "CBDTP",
+   "Maintenance and Other Operating Contracts",
+   "No budget",
+   -59.9
+  ],
+  [
+   "NYCT",
+   "Maintenance and Other Operating Contracts",
+   "Steady",
+   -46.3
+  ],
+  [
+   "LIRR",
+   "Payroll",
+   "Steady",
+   43.2
+  ],
+  [
+   "MNR",
+   "Payroll",
+   "Steady",
+   33.2
+  ]
+ ]
+}

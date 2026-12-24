@@ -1,0 +1,37 @@
+expression FirstYear = "2023" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a08e4e44-ddd7-5a8b-bb78-4cd93ee0aac9
+
+	annotation PBI_ResultType = Text
+
+expression Data =
+		let
+		    Raw = Csv.Document(
+		        Web.Contents("https://data.ny.gov", [
+		            RelativePath = "resource/yg77-3tkj.csv",
+		            Query = [
+		                #"$select" = "month,scenario,agency,general_ledger,amount",
+		                #"$where" = "fiscal_year >= " & FirstYear & " AND financial_plan_year = fiscal_year AND expense_type = 'NREIMB' AND type = 'Total Expenses Before Non-Cash Liability Adjs.' AND (scenario = 'Actual' OR scenario = 'Adopted Budget')",
+		                #"$order" = "month,agency,general_ledger,scenario",
+		                #"$limit" = "200000"]]),
+		        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Named = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+		    Rows = List.Transform(Table.ToRecords(Named), (r) =>
+		        let
+		            Value = Number.FromText(r[amount], "en-US"),
+		            Real = r[scenario] = "Actual"
+		        in
+		            [month_start = #date(Number.FromText(Text.Start(r[month], 4)), Number.FromText(Text.Middle(r[month], 5, 2)), 1),
+		             agency = r[agency], item = r[general_ledger],
+		             budget = if Real then 0 else Value, actual = if Real then Value else 0,
+		             n_budget = if Real then 0 else 1, n_actual = if Real then 1 else 0]),
+		    Typed = Table.FromRecords(Rows, type table [month_start = date, agency = text, item = text, budget = number, actual = number, n_budget = Int64.Type, n_actual = Int64.Type]),
+		    Summed = Table.Group(Typed, {"month_start", "agency", "item"}, {
+		        {"budget", each List.Sum([budget]), type number}, {"actual", each List.Sum([actual]), type number},
+		        {"n_budget", each List.Sum([n_budget]), Int64.Type}, {"n_actual", each List.Sum([n_actual]), Int64.Type}}),
+		    Gap = Table.AddColumn(Summed, "gap", each [budget] - [actual], type number),
+		    Key = Table.AddColumn(Gap, "line", each [agency] & " | " & [item], type text)
+		in
+		    Table.Buffer(Key)
+	lineageTag: 802c6298-ad3b-537b-8faa-2989882bd1dd
+
+	annotation PBI_ResultType = Table
